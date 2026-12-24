@@ -1,6 +1,6 @@
 name: APK bauen
-# Einmalig nötig: Repository-Secret ANDROID_KEYSTORE_PASSWORD (mindestens 24 zufällige Zeichen). Der erste Lauf erzeugt
-# damit den Signaturschlüssel und legt ihn verschlüsselt im Zweig "android-signing" ab.
+# Einmalig nötig: Repository-Secret ANDROID_KEYSTORE_PASSWORD (mindestens 24 zufällige Zeichen). Es öffnet
+# den Signierschlüssel, der verschlüsselt im Zweig "android-signing" liegt.
 on:
   push:
     branches: [main]
@@ -57,53 +57,59 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Emulator ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/vorschau
 
-  apk:
+  build:
     needs: test
     runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: APK bauen
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          (cd android && chmod +x gradlew && ./gradlew --no-daemon --console=plain assembleRelease)
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk roh.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { name: roh, path: roh.apk, retention-days: 3 }
+
+  # Eigener Job: Nur hier gibt es den Signierschlüssel und Schreibrechte. Der Bau mit fremden Paketen sieht beides nicht.
+  veroeffentlichen:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
     permissions:
       contents: write
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
-        with: { distribution: temurin, java-version: '17' }
-      - name: Signaturschlüssel bereitstellen
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: roh
+      - name: Signieren und prüfen
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          GH_TOKEN: ${{ github.token }}
+          ZERTIFIKAT: 161d640b0053cd0cc8fd88dd0dd5bb345b1b1250721d9369d52a0f48d91e39f5
         run: |
           set -euo pipefail
-          if [ "${#ANDROID_KEYSTORE_PASSWORD}" -lt 24 ]; then echo "::error title=Secret::ANDROID_KEYSTORE_PASSWORD fehlt oder hat weniger als 24 Zeichen."; exit 1; fi
-          KS="$RUNNER_TEMP/release.p12"
-          if [ -n "$(git ls-remote origin refs/heads/android-signing)" ]; then
-            git fetch -q --depth=1 origin android-signing
-            git show FETCH_HEAD:release.p12.enc > "$RUNNER_TEMP/k.enc"
-            openssl enc -d -aes-256-cbc -pbkdf2 -iter 1000000 -in "$RUNNER_TEMP/k.enc" -out "$KS" -pass env:ANDROID_KEYSTORE_PASSWORD \
-              || { echo "::error::Der Signaturschlüssel ließ sich nicht entschlüsseln. Stimmt ANDROID_KEYSTORE_PASSWORD noch?"; exit 1; }
-          else
-            keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias updatewaechter -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEYSTORE_PASSWORD \
-              -keyalg RSA -keysize 4096 -validity 20000 -dname "CN=Update-Waechter, O=Hiaselabs, C=DE"
-            W="$RUNNER_TEMP/zweig"; git init -q "$W"
-            openssl enc -aes-256-cbc -pbkdf2 -iter 1000000 -salt -in "$KS" -out "$W/release.p12.enc" -pass env:ANDROID_KEYSTORE_PASSWORD
-            printf '%s\n' "Verschlüsselter Android-Signaturschlüssel (AES-256, Passwort nur im Repository-Secret)." "Nicht löschen: Ohne ihn gibt es keine Updates für die installierte App." > "$W/README.md"
-            git -C "$W" add -A
-            git -C "$W" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Android-Signaturschlüssel (verschlüsselt)"
-            git -C "$W" push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/android-signing
-          fi
-          echo "ANDROID_KEYSTORE_FILE=$KS" >> "$GITHUB_ENV"
-      - name: APK bauen und prüfen
-        env:
-          BUILD_NUMBER: ${{ github.run_number }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: |
-          set -euo pipefail
-          (cd android && chmod +x gradlew && ./gradlew --no-daemon --console=plain assembleRelease)
-          rm -f "$ANDROID_KEYSTORE_FILE"
-          cp android/app/build/outputs/apk/release/app-release.apk UpdateWaechter.apk
+          [ -n "$ANDROID_KEYSTORE_PASSWORD" ] || { echo "::error title=Secret fehlt::Das Repository-Secret ANDROID_KEYSTORE_PASSWORD fehlt (Settings → Secrets and variables → Actions)."; exit 1; }
+          # Hier wird nie ein neuer Schlüssel erzeugt: Mit einem anderen ließe sich die installierte App nicht mehr aktualisieren.
+          git fetch -q --depth=1 origin android-signing || { echo "::error title=Schlüssel::Der Zweig android-signing mit dem Signierschlüssel fehlt. Es wird nichts veröffentlicht."; exit 1; }
+          KS="$RUNNER_TEMP/release.p12"; trap 'rm -f "$KS" "$KS.enc"' EXIT
+          git show FETCH_HEAD:release.p12.enc > "$KS.enc"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 1000000 -in "$KS.enc" -out "$KS" -pass env:ANDROID_KEYSTORE_PASSWORD \
+            || { echo "::error::Der Signierschlüssel ließ sich nicht entschlüsseln. Stimmt ANDROID_KEYSTORE_PASSWORD noch?"; exit 1; }
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
-          "$BT/apksigner" verify --print-certs UpdateWaechter.apk | grep -E "DN|SHA-256"
+          "$BT/zipalign" -f -P 16 4 roh.apk UpdateWaechter.apk
+          "$BT/apksigner" sign --ks "$KS" --ks-key-alias updatewaechter --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false UpdateWaechter.apk
+          "$BT/apksigner" verify --print-certs UpdateWaechter.apk | tee zert.txt
+          grep -q "$ZERTIFIKAT" zert.txt || { echo "::error title=Falscher Schlüssel::Das Zertifikat passt nicht zu den bisherigen Versionen. Es wird nichts veröffentlicht."; exit 1; }
+          "$BT/zipalign" -c -P 16 4 UpdateWaechter.apk
+          "$BT/aapt2" dump badging UpdateWaechter.apk | head -1
           sha256sum UpdateWaechter.apk > UpdateWaechter.apk.sha256
+          { echo "### Signatur"; echo '```'; grep -E "DN|SHA-256" zert.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Herkunftsnachweis
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with: { subject-path: UpdateWaechter.apk }
