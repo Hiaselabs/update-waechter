@@ -4,6 +4,22 @@ P=io.github.hiaselabs.updatewaechter; O=${OUT:-/tmp/emu}; mkdir -p "$O"; F=0
 ok(){ if [ "$2" = 1 ]; then echo "OK      $1"; else echo "FEHLER  $1"; F=1; fi; }
 curl -fsSL -o /tmp/alt.apk https://github.com/Hiaselabs/ladebuch/releases/download/v1.0.6/Ladebuch.apk
 adb install -r /tmp/alt.apk; adb install -r "$1"
+# Eine echte F-Droid-App in einer älteren Version, aus dem heutigen Verzeichnis ausgesucht
+python3 - <<'PY'
+import json,urllib.request
+d=json.load(urllib.request.urlopen('https://f-droid.org/repo/index-v2.json'))
+best=None
+for p,x in d['packages'].items():
+    v=sorted((y for y in x['versions'].values() if not y.get('releaseChannels') and not y['manifest'].get('nativecode')),key=lambda y:-y['manifest']['versionCode'])
+    if len(v)<2: continue
+    n,a=v[0],v[1]; m=a['manifest']; sdk=m.get('usesSdk',{})
+    if n['manifest'].get('signer')!=m.get('signer') or not m.get('signer') or n['manifest'].get('usesSdk',{}).get('minSdkVersion',1)>34 or sdk.get('minSdkVersion',1)>34 or sdk.get('targetSdkVersion',1)<28: continue
+    if best is None or a['file']['size']<best[1]['file']['size']: best=(p,a,n)
+p,a,n=best; print('F-Droid-Probe:',p,a['manifest']['versionName'],'neu:',n['manifest']['versionName'])
+urllib.request.urlretrieve('https://f-droid.org/repo'+a['file']['name'],'/tmp/fd.apk')
+open('/tmp/fd.txt','w').write(p+'\n'+n['manifest']['versionName'])
+PY
+adb install -r /tmp/fd.apk
 adb logcat -c; adb shell am start -W -n $P/.MainActivity; sleep 12
 adb exec-out screencap -p > "$O/1-start.png"
 ui(){ adb shell uiautomator dump /sdcard/u.xml 2>&1 | grep -v 'dumped to' >&2; adb exec-out cat /sdcard/u.xml; }
@@ -34,10 +50,13 @@ e=json.load(open(sys.argv[1])); print('Fehler:',e['fehler'])
 for a in e['apps']: print(a['st'],a['p'],a['v'],a.get('neu',''),a.get('quelleName',''),a.get('adresse',''),a.get('hinweis',''))
 l=[a for a in e['apps'] if a['p']=='io.github.hiaselabs.ladebuch'][0]
 assert l['st']=='update' and l['adresse'].endswith('/Ladebuch.apk'), l
+p,n=open('/tmp/fd.txt').read().split('\n'); x=[a for a in e['apps'] if a['p']==p][0]
+assert x['st']=='update' and x['neu']==n and x['adresse'].startswith('https://f-droid.org/repo/'), x
 assert not [f for f in e['fehler'] if 'Droid' in f], e['fehler']
 PY
-ok "altes Ladebuch als Update erkannt, Verzeichnisse gelesen" "$([ $? = 0 ] && echo 1)"
+ok "Updates für altes Ladebuch und alte F-Droid-App erkannt" "$([ $? = 0 ] && echo 1)"
 adb shell ls -la /data/data/$P/cache 2>/dev/null; adb shell run-as $P ls -la cache
 adb logcat -d | grep -E "FATAL EXCEPTION|E AndroidRuntime|UpdateWaechter|chromium|Console" | head -40 | tee "$O/log.txt"
 ok "kein Absturz" "$(grep -q 'FATAL EXCEPTION' "$O/log.txt" || echo 1)"
+adb shell cmd uimode night yes; adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 6; adb exec-out screencap -p > "$O/3-dunkel.png"
 exit $F

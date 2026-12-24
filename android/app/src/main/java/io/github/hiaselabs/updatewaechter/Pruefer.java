@@ -97,6 +97,9 @@ final class Pruefer {
             a.info = p;
             a.name = String.valueOf(ai.loadLabel(pm));
             a.laden = laden(pm, p.packageName);
+            // Vorinstallierte Google-Apps haben keinen Laden eingetragen, aktualisiert werden sie über Google Play
+            if (a.laden.isEmpty() && (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0
+                    && (p.packageName.startsWith("com.google.") || p.packageName.startsWith("com.android."))) a.laden = "com.android.vending";
             Set<String> sig = new HashSet<>();
             if (p.signingInfo != null) for (Signature s : p.signingInfo.getApkContentsSigners()) sig.add(sha256(s.toByteArray()));
             a.kern = new Kern.Installiert(p.packageName, p.getLongVersionCode(), sig);

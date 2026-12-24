@@ -8,8 +8,9 @@
 <style>
 @font-face{font-family:SG;src:url(fonts/SpaceGrotesk.woff);font-weight:300 700}
 @font-face{font-family:In;src:url(fonts/Inter.woff);font-weight:100 900}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f0d);--ink:light-dark(#0b0f0d,#f1f6f3);--sub:light-dark(#56605b,#a3afa9);--line:light-dark(#dfe5e2,#26302b);--mint:#b8f5d0;--gelb:#ffe14d;--feld:var(--mint);--rot:light-dark(#b3261e,#ff9a92)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#0b0f0d;--sub:#56605b;--line:#dfe5e2;--rot:#b3261e;--mint:#b8f5d0;--gelb:#ffe14d;--feld:var(--mint)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b0f0d;--ink:#f1f6f3;--sub:#a3afa9;--line:#26302b;--rot:#ff9a92}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b0f0d;--ink:#f1f6f3;--sub:#a3afa9;--line:#26302b;--rot:#ff9a92}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 In,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.zahl{font-family:SG,system-ui,sans-serif;font-weight:700;margin:0}
@@ -121,7 +122,7 @@ netz:{zeit:jetzt-6e4,apps:APPS.map(a=>a.st==='laden'?a:{...a,st:a.laden?'laden':
 let sz='viele',dE={taeglich:false,fdroid:true,izzy:true,github:true};
 const UW=window.UW||{
  stand:()=>JSON.stringify({ergebnis:SZ[sz],einst:dE,laeuft:false,version:'Vorführung'}),
- pruefen(){let p=0;const T=['Liest deine Apps …','F-Droid: 6 von 9 MB geladen','F-Droid: vergleicht auf dem Handy …','IzzyOnDroid: 3 von 4 MB geladen','GitHub: KlarTastatur','GitHub: KI-Zentrale'];
+ pruefen(){let p=0;const T=['Liest deine Apps …','F-Droid: 18 MB geladen','F-Droid: vergleicht auf dem Handy …','IzzyOnDroid: 4 MB geladen','GitHub: KlarTastatur','GitHub: KI-Zentrale'];
   const t=setInterval(()=>{if(p<T.length){uw('lauf',(8+p*17)+'|'+T[p++])}else{clearInterval(t);if(sz==='erst')sz='viele';if(SZ[sz])SZ[sz]={...SZ[sz],zeit:Date.now()};uw('fertig','')}},480)},
  quelle(p,s){const a=APPS.find(x=>x.p===p),m=/github\.com\/([\w-]+\/[\w.-]+)/.exec(s);if(s&&!m)return'Das ist kein GitHub-Link. So sieht einer aus: https://github.com/name/projekt';for(const k in SZ)SZ[k]?.apps.forEach(x=>{if(x.p===p){x.repo=m?m[1]:undefined;x.eigen=!!m}});return''},
  setze(k,v){dE[k]=v},aktion(w,p){sag({laden:'In der App lädt jetzt der Browser die APK.',play:'In der App öffnet sich jetzt die Update-Liste von Google Play.',store:'In der App öffnet sich jetzt Google Play.',info:'In der App öffnen sich jetzt die App-Infos von Android.',seite:'In der App öffnet sich jetzt die Seite dieser App.'}[w])}};
@@ -148,7 +149,7 @@ function zeige(){
  document.documentElement.style.setProperty('--feld',!e||u.length||kein?'var(--gelb)':'var(--mint)');
  $('zahl').textContent=!e||kein?'?':u.length;
  $('satz').textContent=!e?'Noch nichts geprüft':kein?'Prüfen ging nicht':u.length===1?'Update wartet':u.length?'Updates warten':'neue Updates gefunden';
- if(!lauf)$('wann').textContent=!e?'Beim ersten Mal lädt die App zwei Verzeichnisse mit zusammen etwa 10 bis 20 MB, am besten im WLAN.':`${g} von ${alle.length} Apps verglichen, ${new Date(e.zeit).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'})} Uhr`;
+ if(!lauf)$('wann').textContent=!e?'Beim ersten Mal lädt die App zwei Verzeichnisse mit zusammen etwa 30 MB, am besten im WLAN. Danach nur noch, wenn sich dort etwas geändert hat.':`${g} von ${alle.length} Apps verglichen, ${new Date(e.zeit).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'})} Uhr`;
  $('los').disabled=lauf;$('los').textContent=lauf?'Prüft gerade':'Jetzt prüfen';$('balken').hidden=!lauf;
  const f=[...(e?.fehler||[])];$('fehler').hidden=!f.length;$('fehler').querySelector('ul').innerHTML=f.map(x=>`<li>${esc(x)}</li>`).join('');
  $('such').hidden=alle.length<10;
