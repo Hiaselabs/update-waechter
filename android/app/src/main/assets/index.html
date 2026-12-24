@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Update-Wächter</title>
+<meta name="claude:search" content="Vorführung der Android-App Update-Wächter. Sie zeigt eine Liste installierter Apps mit alter und neuer Version, dazu Beispiele zum Umschalten. Großes mintgrünes oder gelbes Farbfeld mit der Zahl der Updates, darunter schwarze Schrift auf Weiß. Ein Update-Prüfer für F-Droid, IzzyOnDroid und GitHub, ähnlich wie Obtainium.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:SG;src:url(fonts/SpaceGrotesk.woff);font-weight:300 700}
+@font-face{font-family:In;src:url(fonts/Inter.woff);font-weight:100 900}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f0d);--ink:light-dark(#0b0f0d,#f1f6f3);--sub:light-dark(#56605b,#a3afa9);--line:light-dark(#dfe5e2,#26302b);--mint:#b8f5d0;--gelb:#ffe14d;--feld:var(--mint);--rot:light-dark(#b3261e,#ff9a92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 In,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.zahl{font-family:SG,system-ui,sans-serif;font-weight:700;margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid currentColor;background:none;font-weight:600;cursor:pointer}
+button.voll{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid #0a7cff;outline-offset:2px}
+.w{max-width:760px;margin:auto;padding-inline:20px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#demo{background:#0b0f0d;color:#f1f6f3;padding-block:10px;font-size:14px}
+#demo div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#demo span{flex:1 1 200px}
+#demo button{min-height:44px;font-size:14px;padding:0 12px;border-color:#5b6660}
+#demo button[aria-pressed=true]{background:var(--mint);color:#0b0f0d;border-color:var(--mint)}
+</style>
+<div id="demo" hidden><div class="w"><span>Vorführung mit Beispieldaten</span><button data-demo="viele">Mit Updates</button><button data-demo="alles">Alles aktuell</button><button data-demo="erst">Erster Start</button><button data-demo="netz">Ohne Internet</button></div></div>
+<style>
+header{background:var(--feld);color:#0b0f0d;transition:background .4s;padding-block:20px 26px}
+header .w{display:grid;gap:14px}
+.kopf{display:flex;justify-content:space-between;align-items:center}
+.kopf h1{font-size:20px}
+.kopf button{border:0;padding:0;width:44px;display:grid;place-items:center}
+.zahl{font-size:clamp(104px,34vw,190px);line-height:.82;letter-spacing:-.05em;margin-left:-.04em;overflow-wrap:normal}
+.satz{font:700 clamp(24px,6.6vw,34px)/1.1 SG,system-ui,sans-serif;margin:0}
+.wann{margin:0;font-size:15px}
+#los{background:#0b0f0d;color:#fff;border-color:#0b0f0d;min-height:54px;font-size:17px;width:100%;max-width:360px}
+#los:disabled{opacity:.55}
+.balken{height:12px;border-radius:6px;background:#0b0f0d22;overflow:hidden}.balken i{display:block;height:100%;width:0;background:#0b0f0d;transition:width .3s}
+</style>
+<header><div class="w">
+<div class="kopf"><h1>Update-Wächter</h1><button id="mehr" aria-label="Einstellungen"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 8h9M20 8h3M3 18h3M14 18h9"/><circle cx="16" cy="8" r="3.4"/><circle cx="10" cy="18" r="3.4"/></svg></button></div>
+<div><div class="zahl" id="zahl"></div><p class="satz" id="satz"></p></div>
+<p class="wann" id="wann" role="status"></p>
+<div class="balken" id="balken" hidden><i></i></div>
+<button id="los">Jetzt prüfen</button>
+</div></header>
+<style>
+main{padding-bottom:60px}
+section{padding-top:28px}
+.t{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h2{font-size:23px;line-height:1.15}
+.t b{font:700 23px SG,sans-serif}
+.hin{color:var(--sub);margin:4px 0 0;font-size:15px}
+ul{list-style:none;margin:10px 0 0;padding:0}
+li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+li>img,li>.ic{width:46px;height:46px;border-radius:12px;grid-row:span 2}
+.ic{display:grid;place-items:center;font:700 21px SG,sans-serif;color:#0b0f0d}
+li .n{font-weight:650;overflow-wrap:anywhere}
+li .d{grid-column:2;color:var(--sub);font-size:14px;overflow-wrap:anywhere}
+li .k{grid-column:3;grid-row:1/span 2}
+li .k button{padding:0 14px}
+.neu{color:var(--ink);font-weight:600}
+.pf{display:inline-block;margin:0 3px;vertical-align:-1px}
+#such{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:none;padding:0 14px;font-size:16px;margin-top:22px}
+.auf{width:100%;margin-top:12px;border-color:var(--line)}
+#fehler{border:1.5px solid var(--rot);border-radius:12px;padding:12px 16px;margin-top:22px;font-size:15px}
+#fehler ul{margin:4px 0 0}#fehler li{display:block;border:0;padding:2px 0}
+</style>
+<main class="w">
+<div id="fehler" hidden><b>Nicht alles ließ sich prüfen</b><ul></ul></div>
+<input id="such" type="search" placeholder="App suchen" aria-label="App suchen" hidden>
+<div id="teile"></div>
+</main>
+<style>
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:24px 20px;width:min(520px,calc(100vw - 24px));max-height:88vh;overflow:auto}
+dialog::backdrop{background:#0009}
+dialog h2{margin-bottom:8px}dialog p{margin:0 0 14px}
+label.s{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:2px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-weight:600;min-height:52px}
+label.s small{grid-column:1;font-weight:400;color:var(--sub);font-size:14px}
+label.s input{width:26px;height:26px;accent-color:#0b8f4d;grid-column:2;grid-row:1/span 2}
+dialog input[type=url]{width:100%;min-height:50px;border-radius:12px;border:1.5px solid var(--sub);background:none;padding:0 12px;font-size:16px}
+.kn{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.kn button{flex:1 1 130px}
+#q-err{color:var(--rot);margin:8px 0 0;font-size:15px}
+</style>
+<dialog id="einst"><h2>Einstellungen</h2>
+<label class="s">Täglich prüfen<small>Einmal am Tag im WLAN. Meldet sich nur, wenn es etwas Neues gibt.</small><input type="checkbox" id="e-taeglich"></label>
+<label class="s">F-Droid<small>Lädt das ganze App-Verzeichnis und vergleicht auf dem Handy.</small><input type="checkbox" id="e-fdroid"></label>
+<label class="s">IzzyOnDroid<small>Viele Apps, die es sonst nur auf GitHub gibt.</small><input type="checkbox" id="e-izzy"></label>
+<label class="s">GitHub<small>Fragt nur nach den Projekten, die zu deinen Apps gehören.</small><input type="checkbox" id="e-github"></label>
+<h2 style="margin-top:22px;font-size:19px">Was das Handy verlässt</h2>
+<p>Deine App-Liste nicht. F-Droid und IzzyOnDroid sehen nur, dass jemand ihr Verzeichnis lädt. GitHub sieht, nach welchen Projekten gefragt wird.</p>
+<p>Apps aus Google Play lassen sich so nicht vergleichen: Google bietet dafür keine offene Schnittstelle. Der Knopf öffnet die Update-Liste von Google Play.</p>
+<p class="hin" id="ver"></p>
+<div class="kn"><button data-zu class="voll">Fertig</button></div></dialog>
+<dialog id="q"><h2 id="q-t"></h2><p>Woher kommt diese App? Wenn sie auf GitHub veröffentlicht wird, füge den Link ein. Danach wird sie jedes Mal mitgeprüft.</p>
+<form id="q-f"><input type="url" id="q-i" inputmode="url" autocomplete="off" placeholder="https://github.com/name/projekt" aria-label="GitHub-Link"><p id="q-err" role="alert"></p>
+<div class="kn"><button type="submit" class="voll">Speichern</button><button type="button" id="q-weg">Quelle entfernen</button><button type="button" data-zu>Abbrechen</button></div></form></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TAG=864e5,jetzt=Date.now();
+const DEMO=!window.UW;
+// ---------- Beispieldaten für die Vorführung ----------
+const B=(n,p,v,st,x={})=>({n,p,v,st,laden:'',zeit:jetzt-20*TAG,...x});
+const gh=(repo,neu,mb)=>({quelle:'github',quelleName:'GitHub',repo,neu,groesse:mb*1048576}),fd=(neu,mb,izzy)=>({quelle:izzy?'izzy':'fdroid',quelleName:izzy?'IzzyOnDroid':'F-Droid',neu,groesse:mb*1048576});
+const APPS=[
+B('KlarTastatur','a1','1.1.4','update',gh('Hiaselabs/KlarTastatur','v1.1.6',15.1)),B('KI-Zentrale','a2','1.3.30','update',gh('Hiaselabs/ki-launcher','v1.3.34',42)),
+B('NewPipe','a3','0.27.6','update',fd('0.28.0',12)),B('Material Files','a4','1.7.3','update',fd('1.7.4',6,1)),
+B('Wetter-Widget','b1','1.0.17','aktuell',gh('Hiaselabs/wetter-widget','v1.0.17',.2)),B('AntennaPod','b2','3.8.0','aktuell',fd('3.8.0',14)),B('KDE Connect','b3','1.33.4','aktuell',fd('1.33.4',9)),
+B('Poster Charge','c1','2.4.1','offen',{zeit:jetzt-430*TAG}),B('Fotobuch-Helfer','c2','5.0','offen'),
+...['Bitwarden','DB Navigator','Google Maps','Signal','Spotify','WhatsApp','YouTube'].map((n,i)=>B(n,'d'+i,['2026.11.0','26.12','26.50.3','7.68.2','9.1.12','2.26.49','20.49.36'][i],'laden',{laden:'Google Play',zeit:jetzt-(i*9+2)*TAG}))];
+const SZ={viele:{zeit:jetzt-3*36e5,apps:APPS,fehler:[]},alles:{zeit:jetzt-6e5,apps:APPS.map(a=>a.st==='update'?{...a,v:a.neu.replace('v',''),st:'aktuell'}:a),fehler:[]},erst:null,
+netz:{zeit:jetzt-6e4,apps:APPS.map(a=>a.st==='laden'?a:{...a,st:a.laden?'laden':'offen',neu:undefined,quelle:undefined}),fehler:['F-Droid: keine Verbindung','IzzyOnDroid: keine Verbindung','GitHub: keine Verbindung']}};
+let sz='viele',dE={taeglich:false,fdroid:true,izzy:true,github:true};
+const UW=window.UW||{
+ stand:()=>JSON.stringify({ergebnis:SZ[sz],einst:dE,laeuft:false,version:'Vorführung'}),
+ pruefen(){let p=0;const T=['Liest deine Apps …','F-Droid: 6 von 9 MB geladen','F-Droid: vergleicht auf dem Handy …','IzzyOnDroid: 3 von 4 MB geladen','GitHub: KlarTastatur','GitHub: KI-Zentrale'];
+  const t=setInterval(()=>{if(p<T.length){uw('lauf',(8+p*17)+'|'+T[p++])}else{clearInterval(t);if(sz==='erst')sz='viele';if(SZ[sz])SZ[sz]={...SZ[sz],zeit:Date.now()};uw('fertig','')}},480)},
+ quelle(p,s){const a=APPS.find(x=>x.p===p),m=/github\.com\/([\w-]+\/[\w.-]+)/.exec(s);if(s&&!m)return'Das ist kein GitHub-Link. So sieht einer aus: https://github.com/name/projekt';for(const k in SZ)SZ[k]?.apps.forEach(x=>{if(x.p===p){x.repo=m?m[1]:undefined;x.eigen=!!m}});return''},
+ setze(k,v){dE[k]=v},aktion(w,p){sag({laden:'In der App lädt jetzt der Browser die APK.',play:'In der App öffnet sich jetzt die Update-Liste von Google Play.',store:'In der App öffnet sich jetzt Google Play.',info:'In der App öffnen sich jetzt die App-Infos von Android.',seite:'In der App öffnet sich jetzt die Seite dieser App.'}[w])}};
+// ---------- Anzeige ----------
+let S={},lauf=false,offen={},wahl=null,sagT;
+const sag=t=>{$('wann').textContent=t;scrollTo({top:0,behavior:'smooth'});clearTimeout(sagT);sagT=setTimeout(zeige,3500)};
+const tage=z=>Math.floor((Date.now()-z)/TAG),her=z=>{const t=tage(z);return t<1?'heute':t<2?'gestern':t<60?`vor ${t} Tagen`:t<730?`vor ${Math.round(t/30.4)} Monaten`:`vor ${Math.floor(t/365)} Jahren`};
+const mb=b=>b>0?(b<1048576?'unter 1 MB':(b/1048576).toLocaleString('de-DE',{maximumFractionDigits:b<1e7?1:0})+' MB'):'';
+const ver=s=>String(s??'').replace(/^v(?=\d)/,'');
+const farbe=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 70% 80%)`};
+const icon=a=>DEMO?`<span class="ic" style="background:${farbe(a.n)}" aria-hidden="true">${esc(a.n[0])}</span>`:`<img src="icon/${esc(a.p)}" alt="" loading="lazy">`;
+const pfeil='<svg class="pf" width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="wird zu"><path d="M1 6h12M9 2l4 4-4 4"/></svg>';
+const Z={
+ update:a=>`<li>${icon(a)}<span class="n">${esc(a.n)}</span><span class="k"><button class="voll" data-a="laden" data-p="${esc(a.p)}" aria-label="${esc(a.n)} laden">Laden</button></span><span class="d">${esc(ver(a.v))}${pfeil}<span class="neu">${esc(ver(a.neu))}</span><br>${esc([a.quelleName,mb(a.groesse)].filter(Boolean).join(', '))}</span></li>`,
+ offen:a=>`<li>${icon(a)}<span class="n">${esc(a.n)}</span><span class="k"><button data-q="${esc(a.p)}">${a.repo?'Ändern':'Quelle'}</button></span><span class="d">${esc(ver(a.v))}, zuletzt geändert ${her(a.zeit)}${a.repo?`<br>${esc(a.hinweis||'Wird beim nächsten Prüfen verglichen: '+a.repo)}`:''}</span></li>`,
+ laden:a=>`<li>${icon(a)}<span class="n">${esc(a.n)}</span><span class="k"><button data-a="store" data-p="${esc(a.p)}" aria-label="${esc(a.n)} im Store öffnen">Öffnen</button></span><span class="d">${esc(ver(a.v))}, zuletzt aktualisiert ${her(a.zeit)}</span></li>`,
+ aktuell:a=>`<li>${icon(a)}<span class="n">${esc(a.n)}</span><span class="k"><button data-a="seite" data-p="${esc(a.p)}" aria-label="Seite von ${esc(a.n)} öffnen">Seite</button></span><span class="d">${esc(ver(a.v))}, ${esc(a.quelleName)}</span></li>`};
+function teil(id,titel,hin,l,z,knopf=''){
+ if(!l.length)return'';const max=id==='update'||offen[id]||$('such').value?1e4:id==='offen'?5:4;
+ return`<section><div class="t"><h2>${titel}</h2><b>${l.length}</b></div>${hin?`<p class="hin">${hin}</p>`:''}${knopf}<ul>${l.slice(0,max).map(z).join('')}</ul>${l.length>max?`<button class="auf" data-auf="${id}">Alle ${l.length} zeigen</button>`:''}</section>`}
+function zeige(){
+ const e=S.ergebnis,alle=e?.apps||[],u=alle.filter(a=>a.st==='update'),g=u.length+alle.filter(a=>a.st==='aktuell').length;
+ const kein=e&&!g&&e.fehler.length;
+ document.documentElement.style.setProperty('--feld',!e||u.length||kein?'var(--gelb)':'var(--mint)');
+ $('zahl').textContent=!e||kein?'?':u.length;
+ $('satz').textContent=!e?'Noch nichts geprüft':kein?'Prüfen ging nicht':u.length===1?'Update wartet':u.length?'Updates warten':'Updates. Alles aktuell.';
+ if(!lauf)$('wann').textContent=!e?'Beim ersten Mal lädt die App zwei Verzeichnisse mit zusammen etwa 10 bis 20 MB, am besten im WLAN.':`${g} von ${alle.length} Apps verglichen, ${new Date(e.zeit).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'})} Uhr`;
+ $('los').disabled=lauf;$('los').textContent=lauf?'Prüft gerade':'Jetzt prüfen';$('balken').hidden=!lauf;
+ const f=[...(e?.fehler||[])];$('fehler').hidden=!f.length;$('fehler').querySelector('ul').innerHTML=f.map(x=>`<li>${esc(x)}</li>`).join('');
+ $('such').hidden=alle.length<10;
+ const s=$('such').value.trim().toLowerCase(),l=alle.filter(a=>!s||a.n.toLowerCase().includes(s)||a.p.toLowerCase().includes(s)).sort((a,b)=>a.n.localeCompare(b.n,'de')),v=t=>l.filter(a=>a.st===t);
+ const lad=v('laden').sort((a,b)=>a.zeit-b.zeit),play=lad.filter(a=>a.laden==='Google Play'),rest=lad.filter(a=>a.laden!=='Google Play');
+ $('teile').innerHTML=teil('update','Updates','',v('update'),Z.update)
+ +teil('offen','Ohne bekannte Quelle','Für diese Apps weiß ich nicht, wo es Updates gibt. Mit einem GitHub-Link werden sie mitgeprüft.',v('offen'),Z.offen)
+ +teil('play','Google Play','Um diese kümmert sich Google Play selbst. Oben stehen die, die am längsten kein Update bekommen haben.',play,Z.laden,'<button class="auf" data-a="play" data-p="">Update-Liste in Google Play öffnen</button>')
+ +teil('rest','Andere Stores','',rest,a=>Z.laden(a).replace('zuletzt',esc(a.laden)+', zuletzt'))
+ +teil('aktuell','Aktuell','',v('aktuell'),Z.aktuell)||(s?'<section><p>Keine App gefunden.</p></section>':'');
+ document.querySelectorAll('[data-demo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.demo===sz));
+}
+function lade(){S=JSON.parse(UW.stand());lauf=!!S.laeuft;for(const k in S.einst)$('e-'+k).checked=S.einst[k];$('ver').textContent=DEMO?'':'Version '+S.version;zeige()}
+window.uw=(was,d)=>{
+ if(was==='lauf'){const i=d.indexOf('|');lauf=true;$('balken').hidden=false;$('balken').firstElementChild.style.width=d.slice(0,i)+'%';$('wann').textContent=d.slice(i+1);$('los').disabled=true;$('los').textContent='Prüft gerade'}
+ if(was==='fertig'){$('balken').firstElementChild.style.width='0';lade();lauf=false;zeige();if(d)sag('Prüfen ging nicht: '+d)}
+ if(was==='einst'){lade();if(d){$('einst').close();sag(d)}}};
+window.zurueck=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}if($('such').value){$('such').value='';zeige();return true}return false};
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.demo){sz=d.demo;$('such').value='';lauf=false;lade()}
+ else if(d.a)UW.aktion(d.a,d.p);
+ else if(d.auf){offen[d.auf]=1;zeige()}
+ else if(d.q){wahl=d.q;const a=S.ergebnis.apps.find(x=>x.p===wahl);$('q-t').textContent=a.n;$('q-i').value=a.repo?'https://github.com/'+a.repo:'';$('q-err').textContent='';$('q-weg').hidden=!a.eigen;$('q').showModal()}
+ else if('zu'in d)b.closest('dialog').close()});
+$('los').onclick=()=>{lauf=true;zeige();$('wann').textContent='Liest deine Apps …';UW.pruefen()};
+$('mehr').onclick=()=>$('einst').showModal();
+$('such').oninput=zeige;
+for(const k of['taeglich','fdroid','izzy','github'])$('e-'+k).onchange=e=>UW.setze(k,e.target.checked);
+const merke=w=>{const r=UW.quelle(wahl,w);if(r){$('q-err').textContent=r;return}$('q').close();
+ const a=S.ergebnis.apps.find(x=>x.p===wahl),m=/^(?:https?:\/\/)?(?:www\.)?(?:github\.com\/)?([^/\s]+\/[^/?#\s]+)/.exec(w.trim());a.repo=m?m[1]:undefined;a.eigen=!!m;a.hinweis='';zeige()};
+$('q-f').onsubmit=e=>{e.preventDefault();merke($('q-i').value)};$('q-weg').onclick=()=>merke('');
+$('q-f').noValidate=true;
+$('demo').hidden=!DEMO;lade();
+}
+</script>
+</body>
+</html>

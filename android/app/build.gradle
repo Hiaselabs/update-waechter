@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+def runNo = (System.getenv('BUILD_NUMBER') ?: '0').toInteger()
+def keyFile = System.getenv('ANDROID_KEYSTORE_FILE')
+def keyPass = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+
+android {
+    namespace 'io.github.hiaselabs.updatewaechter'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.hiaselabs.updatewaechter'
+        minSdk 29
+        targetSdk 35
+        versionCode runNo + 1
+        versionName "1.0.${runNo}"
+    }
+
+    // Der Schlüssel liegt nie im Klartext im Repo, siehe .github/workflows/apk.yml
+    signingConfigs {
+        release {
+            if (keyFile) {
+                storeFile file(keyFile)
+                storeType 'pkcs12'
+                storePassword keyPass
+                keyAlias 'updatewaechter'
+                keyPassword keyPass
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keyFile) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+}
