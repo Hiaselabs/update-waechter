@@ -57,6 +57,12 @@ PY
 ok "Updates für altes Ladebuch und alte F-Droid-App erkannt" "$([ $? = 0 ] && echo 1)"
 adb shell ls -la /data/data/$P/cache 2>/dev/null; adb shell run-as $P ls -la cache
 adb logcat -d | grep -E "FATAL EXCEPTION|E AndroidRuntime|UpdateWaechter|chromium|Console" | head -40 | tee "$O/log.txt"
+# Dunkles Design: erst im laufenden Betrieb umschalten, dann frisch starten
+adb shell cmd uimode night yes; sleep 5; adb exec-out screencap -p > "$O/3a-umgeschaltet.png"
+adb shell am force-stop $P; sleep 3; adb shell am start -W -n $P/.MainActivity; sleep 10
+adb exec-out screencap -p > "$O/3-dunkel.png"
+ok "App steht im dunklen Design vorn" "$(adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | grep -q "$P" && echo 1)"
+adb logcat -d | grep -E "ActivityManager|ActivityTaskManager|AndroidRuntime" | tail -40 > "$O/log-dunkel.txt"
+grep -A12 "AndroidRuntime: Process: $P" "$O/log-dunkel.txt"
 ok "kein Absturz" "$(adb logcat -d | grep -q "AndroidRuntime: Process: $P" || echo 1)"
-adb shell cmd uimode night yes; adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 6; adb exec-out screencap -p > "$O/3-dunkel.png"
 exit $F
