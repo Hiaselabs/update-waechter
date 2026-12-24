@@ -147,7 +147,7 @@ function zeige(){
  const kein=e&&!g&&e.fehler.length;
  document.documentElement.style.setProperty('--feld',!e||u.length||kein?'var(--gelb)':'var(--mint)');
  $('zahl').textContent=!e||kein?'?':u.length;
- $('satz').textContent=!e?'Noch nichts geprüft':kein?'Prüfen ging nicht':u.length===1?'Update wartet':u.length?'Updates warten':'Updates. Alles aktuell.';
+ $('satz').textContent=!e?'Noch nichts geprüft':kein?'Prüfen ging nicht':u.length===1?'Update wartet':u.length?'Updates warten':'neue Updates gefunden';
  if(!lauf)$('wann').textContent=!e?'Beim ersten Mal lädt die App zwei Verzeichnisse mit zusammen etwa 10 bis 20 MB, am besten im WLAN.':`${g} von ${alle.length} Apps verglichen, ${new Date(e.zeit).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'})} Uhr`;
  $('los').disabled=lauf;$('los').textContent=lauf?'Prüft gerade':'Jetzt prüfen';$('balken').hidden=!lauf;
  const f=[...(e?.fehler||[])];$('fehler').hidden=!f.length;$('fehler').querySelector('ul').innerHTML=f.map(x=>`<li>${esc(x)}</li>`).join('');
