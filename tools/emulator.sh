@@ -57,6 +57,6 @@ PY
 ok "Updates für altes Ladebuch und alte F-Droid-App erkannt" "$([ $? = 0 ] && echo 1)"
 adb shell ls -la /data/data/$P/cache 2>/dev/null; adb shell run-as $P ls -la cache
 adb logcat -d | grep -E "FATAL EXCEPTION|E AndroidRuntime|UpdateWaechter|chromium|Console" | head -40 | tee "$O/log.txt"
-ok "kein Absturz" "$(grep -q 'FATAL EXCEPTION' "$O/log.txt" || echo 1)"
+ok "kein Absturz" "$(adb logcat -d | grep -q "AndroidRuntime: Process: $P" || echo 1)"
 adb shell cmd uimode night yes; adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 6; adb exec-out screencap -p > "$O/3-dunkel.png"
 exit $F

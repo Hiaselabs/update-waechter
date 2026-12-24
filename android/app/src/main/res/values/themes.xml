@@ -1,4 +1,5 @@
 <resources>
+    <color name="nacht">#0B0F0D</color>
     <color name="mint">#B8F5D0</color>
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/mint</item>

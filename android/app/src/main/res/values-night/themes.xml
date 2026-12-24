@@ -1,0 +1,6 @@
+<resources>
+    <!-- Dunkles Grundthema, damit die WebView prefers-color-scheme: dark meldet -->
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/nacht</item>
+    </style>
+</resources>
