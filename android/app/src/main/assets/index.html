@@ -112,7 +112,7 @@ const DEMO=!window.UW;
 const B=(n,p,v,st,x={})=>({n,p,v,st,laden:'',zeit:jetzt-20*TAG,...x});
 const gh=(repo,neu,mb)=>({quelle:'github',quelleName:'GitHub',repo,neu,groesse:mb*1048576}),fd=(neu,mb,izzy)=>({quelle:izzy?'izzy':'fdroid',quelleName:izzy?'IzzyOnDroid':'F-Droid',neu,groesse:mb*1048576});
 const APPS=[
-B('KlarTastatur','a1','1.1.4','update',gh('Hiaselabs/KlarTastatur','v1.1.6',15.1)),B('KI-Zentrale','a2','1.3.30','update',gh('Hiaselabs/ki-launcher','v1.3.34',42)),
+B('KlarTastatur','a1','1.1.4','update',gh('Hiaselabs/KlarTastatur','v1.1.6',15.1)),B('KI-Zentrale','a2','1.0.0','update',{...gh('Hiaselabs/ki-launcher','v1.3.34',42),warnung:'Achtung, erst sichern: Neuer Schlüssel, darüber installieren geht nicht. Daten in der App sichern, App deinstallieren, dann neu installieren.'}),
 B('NewPipe','a3','0.27.6','update',fd('0.28.0',12)),B('Material Files','a4','1.7.3','update',fd('1.7.4',6,1)),
 B('Wetter-Widget','b1','1.0.17','aktuell',gh('Hiaselabs/wetter-widget','v1.0.17',.2)),B('AntennaPod','b2','3.8.0','aktuell',fd('3.8.0',14)),B('KDE Connect','b3','1.33.4','aktuell',fd('1.33.4',9)),
 B('Poster Charge','c1','2.4.1','offen',{zeit:jetzt-430*TAG}),B('Fotobuch-Helfer','c2','5.0','offen'),
@@ -136,7 +136,7 @@ const farbe=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return`hsl
 const icon=a=>DEMO?`<span class="ic" style="background:${farbe(a.n)}" aria-hidden="true">${esc(a.n[0])}</span>`:`<img src="icon/${esc(a.p)}" alt="" loading="lazy">`;
 const pfeil='<svg class="pf" width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="wird zu"><path d="M1 6h12M9 2l4 4-4 4"/></svg>';
 const Z={
- update:a=>`<li>${icon(a)}<span class="n">${esc(a.n)}</span><span class="k"><button class="voll" data-a="laden" data-p="${esc(a.p)}" aria-label="${esc(a.n)} laden">Laden</button></span><span class="d">${esc(ver(a.v))}${pfeil}<span class="neu">${esc(ver(a.neu))}</span><br>${esc([a.quelleName,mb(a.groesse)].filter(Boolean).join(', '))}</span></li>`,
+ update:a=>`<li>${icon(a)}<span class="n">${esc(a.n)}</span><span class="k"><button class="voll" data-a="laden" data-p="${esc(a.p)}" aria-label="${esc(a.n)} laden">Laden</button></span><span class="d">${esc(ver(a.v))}${pfeil}<span class="neu">${esc(ver(a.neu))}</span><br>${esc([a.quelleName,mb(a.groesse)].filter(Boolean).join(', '))}${a.warnung?`<br><b class="warn">${esc(a.warnung)}</b>`:''}</span></li>`,
  offen:a=>`<li>${icon(a)}<span class="n">${esc(a.n)}</span><span class="k"><button data-q="${esc(a.p)}">${a.repo?'Ändern':'Quelle'}</button></span><span class="d">${esc(ver(a.v))}, zuletzt geändert ${her(a.zeit)}${a.repo?`<br>${esc(a.hinweis||'Wird beim nächsten Prüfen verglichen: '+a.repo)}`:''}</span></li>`,
  laden:a=>`<li>${icon(a)}<span class="n">${esc(a.n)}</span><span class="k"><button data-a="store" data-p="${esc(a.p)}" aria-label="${esc(a.n)} im Store öffnen">Öffnen</button></span><span class="d">${esc(ver(a.v))}, zuletzt aktualisiert ${her(a.zeit)}</span></li>`,
  aktuell:a=>`<li>${icon(a)}<span class="n">${esc(a.n)}</span><span class="k"><button data-a="seite" data-p="${esc(a.p)}" aria-label="Seite von ${esc(a.n)} öffnen">Seite</button></span><span class="d">${esc(ver(a.v))}, ${esc(a.quelleName)}</span></li>`};

@@ -8,6 +8,7 @@ import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -39,7 +40,17 @@ final class Kern {
         long groesse;
         /** F-Droid: Pfad im Repo. GitHub: ganze Adresse der APK, "" wenn es keine eindeutige gibt. */
         String datei = "";
+        /** GitHub: Schlüssel aus dem Release-Text, über deren Apps sich die APK installieren lässt. Leer = keine Angabe. */
+        final Set<String> schluessel = new HashSet<>();
+
+        boolean passt(Set<String> installiert) {
+            if (schluessel.isEmpty() || installiert.isEmpty()) return true;
+            for (String s : installiert) if (schluessel.contains(s)) return true;
+            return false;
+        }
     }
+
+    private static final Pattern SCHLUESSEL = Pattern.compile("Schlüssel \\(SHA-256\\):([^\\n]*)"), FINGER = Pattern.compile("[0-9a-f]{64}");
 
     // ---------------------------------------------------------------- Versionen
 
@@ -200,6 +211,10 @@ final class Kern {
         while (r.hasNext()) {
             switch (r.nextName()) {
                 case "tag_name": f.version = text(r); break;
+                case "body":
+                    Matcher z = SCHLUESSEL.matcher(text(r));
+                    if (z.find()) for (Matcher h = FINGER.matcher(z.group(1)); h.find(); ) f.schluessel.add(h.group());
+                    break;
                 case "assets":
                     r.beginArray();
                     while (r.hasNext()) {

@@ -56,6 +56,11 @@ public class KernTest {
         gleich("https://github.com/a/b/releases/download/v1.2/App.apk", Kern.github(new StringReader(kopf + a("App.apk") + "," + a("App.apk.sha256") + "]}"), "a/b", List.of("arm64-v8a")).datei, "eine APK");
         gleich("https://github.com/a/b/releases/download/v1.2/app-arm64-v8a.apk", Kern.github(new StringReader(kopf + a("app-x86_64.apk") + "," + a("app-arm64-v8a.apk") + "," + a("app-universal.apk") + "]}"), "a/b", List.of("arm64-v8a", "armeabi-v7a")).datei, "passende APK");
         gleich("", Kern.github(new StringReader(kopf + a("eins.apk") + "," + a("zwei.apk") + "]}"), "a/b", List.of("arm64-v8a")).datei, "unklar, also Release-Seite");
+        String k1 = "a".repeat(64), k2 = "b".repeat(64);
+        Kern.Fund g1 = Kern.github(new StringReader("{\"tag_name\":\"v2\",\"body\":\"Text\\n\\nPasst über installierte Apps mit Schlüssel (SHA-256): " + k1 + "\\nmehr " + k2 + "\",\"assets\":[]}"), "a/b", List.of());
+        gleich(true, g1.passt(java.util.Set.of(k1)), "gleicher Schlüssel passt");
+        gleich(false, g1.passt(java.util.Set.of(k2)), "anderer Schlüssel warnt");
+        gleich(true, Kern.github(new StringReader("{\"tag_name\":\"v2\",\"body\":null,\"assets\":[]}"), "a/b", List.of()).passt(java.util.Set.of(k2)), "ohne Angabe keine Warnung");
         gleich("", Kern.github(new StringReader(kopf + "{\"name\":\"x.apk\",\"browser_download_url\":\"https://boese.example/x.apk\"}]}"), "a/b", List.of()).datei, "fremde Adresse");
         if (args.length > 0) for (String datei : args) { // echte Antwort von GitHub
             Kern.Fund g = Kern.github(new java.io.FileReader(datei), "Hiaselabs/" + new java.io.File(datei).getName().replace(".json", ""), List.of("arm64-v8a"));

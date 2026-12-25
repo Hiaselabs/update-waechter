@@ -117,6 +117,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          NL=$'\n'
           V="1.0.${{ github.run_number }}"
           gh release create "v$V" UpdateWaechter.apk UpdateWaechter.apk.sha256 --target "$GITHUB_SHA" --title "Update-Wächter $V" --latest \
-            --notes "UpdateWaechter.apk aufs Handy laden und öffnen. Spätere Versionen einfach darüber installieren."
+            --notes "UpdateWaechter.apk aufs Handy laden und öffnen. Spätere Versionen einfach darüber installieren.${NL}${NL}Passt über installierte Apps mit Schlüssel (SHA-256): 161d640b0053cd0cc8fd88dd0dd5bb345b1b1250721d9369d52a0f48d91e39f5"

@@ -234,6 +234,8 @@ final class Pruefer {
                 .put("neu", x.version).put("groesse", x.groesse).put("adresse", adresse);
         if (!quelle.equals("github")) a.json.put("code", x.code);
         a.json.remove("hinweis");
+        a.json.remove("warnung");
+        if (neuer && !x.passt(a.kern.signaturen)) a.json.put("warnung", "Achtung, erst sichern: Neuer Schlüssel, darüber installieren geht nicht. Daten in der App sichern, App deinstallieren, dann neu installieren.");
     }
 
     JSONObject letztes() {
