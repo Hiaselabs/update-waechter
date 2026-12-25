@@ -1,0 +1,40 @@
+12-25 11:44:33.190   523   833 I ActivityTaskManager: Config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.254 fontWeightAdjustment=0}
+12-25 11:44:33.199   523   833 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.254 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-25 11:44:33.200   523   833 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.324 fontWeightAdjustment=0}
+12-25 11:44:33.387   523   833 I ActivityTaskManager: Config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.327 fontWeightAdjustment=0}
+12-25 11:44:33.402   523   833 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.327 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-25 11:44:33.409   523   833 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.397 fontWeightAdjustment=0}
+12-25 11:44:34.663   523   620 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+12-25 11:44:38.826   523  2288 D ActivityManager: sync unfroze 2082 com.google.android.contacts for 6
+12-25 11:44:38.890   523  2288 I ActivityManager: Force stopping io.github.hiaselabs.updatewaechter appid=10193 user=0: from pid 5809
+12-25 11:44:38.893   523  2288 I ActivityManager: Killing 4309:io.github.hiaselabs.updatewaechter/u0a193 (adj 0): stop io.github.hiaselabs.updatewaechter due to from pid 5809
+12-25 11:44:38.894   523  2288 I ActivityManager: Killing 4419:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a193i0 (adj 0): isolated not needed
+12-25 11:44:38.894   523  2288 W ActivityTaskManager: Force removing ActivityRecord{3f67e94 u0 io.github.hiaselabs.updatewaechter/.MainActivity t8 f}}: app died, no saved state
+12-25 11:44:38.919   523  2289 V ActivityManager: Got obituary of 4309:io.github.hiaselabs.updatewaechter
+12-25 11:44:39.292   523   616 D ActivityManager: freezing 4091 com.google.android.apps.messaging
+12-25 11:44:39.718   523   545 W ActivityManager: setHasOverlayUi called on unknown pid: 4309
+12-25 11:44:40.071   523   616 D ActivityManager: freezing 2494 com.google.android.apps.wallpaper
+12-25 11:44:40.194   523   616 D ActivityManager: freezing 5505 com.google.android.gms.ui
+12-25 11:44:40.617   523   616 D ActivityManager: freezing 3766 com.google.android.rkpdapp
+12-25 11:44:41.931   523  2037 W ActivityTaskManager: callingPackage for (uid=2000, pid=5841) has no WPC
+12-25 11:44:41.941   523  2037 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.hiaselabs.updatewaechter/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-25 11:44:41.971   523   555 I ActivityManager: Start proc 5844:io.github.hiaselabs.updatewaechter/u0a193 for next-top-activity {io.github.hiaselabs.updatewaechter/io.github.hiaselabs.updatewaechter.MainActivity}
+12-25 11:44:42.002   523   555 W ActivityManager: Slow operation: 60ms so far, now at startProcess: done updating pids map
+12-25 11:44:42.653   523  2289 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10193. pid: 5844
+12-25 11:44:42.828   523   555 I ActivityManager: Start proc 5874:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {io.github.hiaselabs.updatewaechter/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 11:44:42.864   523   968 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99001. pid: 5874
+12-25 11:44:42.876   523   968 D ActivityManager: sync unfroze 2631 com.google.android.webview:webview_service for 6
+12-25 11:44:43.106   523   616 D ActivityManager: freezing 2580 com.android.chrome
+12-25 11:44:43.111   523   616 D ActivityManager: freezing 1665 com.google.android.apps.youtube.music
+12-25 11:44:43.408   523   542 I ActivityTaskManager: Displayed io.github.hiaselabs.updatewaechter/.MainActivity for user 0: +1s471ms
+12-25 11:44:45.346   523   616 D ActivityManager: freezing 3223 com.google.android.gms.unstable
+12-25 11:44:47.168   523   554 D ActivityManager: sync unfroze 3271 com.google.android.tts for 3
+12-25 11:44:47.175   523   554 D ActivityManager: sync unfroze 1665 com.google.android.apps.youtube.music for 3
+12-25 11:44:47.341   523   554 D ActivityManager: sync unfroze 4091 com.google.android.apps.messaging for 3
+12-25 11:44:48.901   523   616 D ActivityManager: freezing 1060 com.android.settings
+12-25 11:44:49.558   523   554 D ActivityManager: sync unfroze 4463 com.google.android.googlequicksearchbox for 3
+12-25 11:44:49.999   523   907 D ActivityManager: sync unfroze 3223 com.google.android.gms.unstable for 6
+12-25 11:44:50.162   523   554 D ActivityManager: sync unfroze 3713 com.google.android.projection.gearhead:shared for 3
+12-25 11:44:50.289   523  2129 D ActivityManager: sync unfroze 3766 com.google.android.rkpdapp for 6
+12-25 11:44:50.488   523   554 D ActivityManager: sync unfroze 1736 com.google.android.youtube for 3
+12-25 11:44:53.388   523   616 D ActivityManager: freezing 2631 com.google.android.webview:webview_service
